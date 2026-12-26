@@ -25,7 +25,7 @@ import { StoreModule } from './store/store.module';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
-        // Neon / Docker give one DATABASE_URL; when set it is used instead of DB_*.
+        // Railway / Docker give one DATABASE_URL; when set it is used instead of DB_*.
         // "?sslmode=require" in the URL turns SSL on.
         url: config.get<string>('DATABASE_URL') || undefined,
         host: config.get<string>('DB_HOST', 'localhost'),

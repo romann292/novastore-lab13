@@ -20,7 +20,7 @@ import { User } from '../types';
  *   rotates the access token with /auth/refresh on a 401.
  */
 
-// Docker/Render: read at runtime from /config.js. Local dev: VITE_API_URL or "/api".
+// Docker/Railway: read at runtime from /config.js. Local dev: VITE_API_URL or "/api".
 const configuredUrl = (
   window.__API_URL__?.trim() || import.meta.env.VITE_API_URL?.trim() || '/api'
 ).replace(/\/+$/, '');

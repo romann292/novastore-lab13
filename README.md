@@ -95,7 +95,10 @@ Open `http://localhost:5173`. The navbar shows **API Connected** when Axios reac
 Sign in with the demo customer account above, add products to the cart, check out, and open **Orders**
 to see the order saved in PostgreSQL.
 
-## 6. Lab 13 - Docker, Docker Hub, Neon and Railway
+## 6. Lab 13 - Docker, Docker Hub, CI/CD and Railway
+
+**Live store:** https://novastore-frontend-production.up.railway.app
+**Live API:** https://novastore-backend-production-b19aec1c.up.railway.app/api/health
 
 | File | Purpose |
 | --- | --- |
@@ -133,7 +136,7 @@ Pull requests run the tests only. A failed stage stops everything after it, so a
 
 | Service | Variables |
 | --- | --- |
-| Backend | `DATABASE_URL` (optional: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `API_WRITE_KEY`; if missing they are derived from `DATABASE_URL`, see `src/common/hosted-secrets.ts`) |
-| Frontend | `VITE_API_URL` = `https://<backend>.up.railway.app/api` |
+| Backend | `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`, the project's own PostgreSQL (optional: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `API_WRITE_KEY`; if missing they are derived from `DATABASE_URL`, see `src/common/hosted-secrets.ts`) |
+| Frontend | `VITE_API_URL` = `https://${{novastore-backend.RAILWAY_PUBLIC_DOMAIN}}/api` |
 
 Railway sets `PORT` itself. Never commit `.env` or the real `DATABASE_URL`.

@@ -6,7 +6,7 @@ interface ImportMetaEnv {
 }
 
 interface Window {
-  /** Set by /config.js (nginx) from the VITE_API_URL env var in Docker/Render */
+  /** Set by /config.js (nginx) from the VITE_API_URL env var in Docker/Railway */
   __API_URL__?: string;
 }
 
