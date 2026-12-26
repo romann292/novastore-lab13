@@ -83,9 +83,9 @@ jobs:
             docker push "$image:latest"
           done
 
-  # ---------- CD: tell Render to run the new images, then check the live site ----------
+  # ---------- CD: tell Railway to pull the new images, then check the live site ----------
   deploy:
-    name: Deploy to Render
+    name: Deploy to Railway
     needs: docker
     if: github.ref == 'refs/heads/main' && vars.BACKEND_URL != ''
     runs-on: ubuntu-latest
@@ -95,14 +95,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Trigger both deploys
+      - name: Install the Railway CLI
+        run: npm install -g @railway/cli
+
+      - name: Redeploy both services with the new images
         env:
-          BACKEND_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
-          FRONTEND_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
-          IMAGE_PREFIX: docker.io%2F${{ vars.DOCKERHUB_USERNAME }}%2Fnovastore
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
-          curl -fsS -o /dev/null -X POST "$BACKEND_HOOK&imgURL=$IMAGE_PREFIX-backend%3A$GITHUB_SHA"
-          curl -fsS -o /dev/null -X POST "$FRONTEND_HOOK&imgURL=$IMAGE_PREFIX-frontend%3A$GITHUB_SHA"
+          railway redeploy --service backend --yes
+          railway redeploy --service frontend --yes
 
       - name: Check the live site runs this version
         run: bash scripts/smoke-test.sh "${{ vars.BACKEND_URL }}/api" "${{ vars.FRONTEND_URL }}" "$GITHUB_SHA"

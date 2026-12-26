@@ -119,7 +119,7 @@ export function App() {
     let active = true;
 
     async function bootstrap() {
-      // Render's free backend sleeps when idle, so keep trying while it wakes up
+      // The free hosted backend sleeps when idle, so keep trying while it wakes up
       let healthy = await storeApi.checkHealth();
       for (let tries = 0; !healthy && active && tries < 30; tries++) {
         await new Promise((resolve) => setTimeout(resolve, 3000));

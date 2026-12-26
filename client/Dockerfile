@@ -8,7 +8,7 @@ RUN npm run build
 
 # ---------- Stage 2: serve it with nginx ----------
 FROM nginx:alpine
-# Defaults; Render overrides PORT and you set VITE_API_URL there.
+# Defaults; the host overrides PORT and you set VITE_API_URL there.
 ENV PORT=80
 ENV VITE_API_URL=/api
 # nginx fills in ${PORT} and ${VITE_API_URL} each time the container starts.
