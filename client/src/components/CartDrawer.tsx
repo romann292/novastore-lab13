@@ -219,7 +219,7 @@ export function CartDrawer({
                 </div>
               )}
               <div className="summary-row">
-                <span>Tax (8%)</span>
+                <span>Tax (5%)</span>
                 <span>${totals.tax.toFixed(2)}</span>
               </div>
               <div className="summary-row">
