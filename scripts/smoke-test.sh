@@ -17,6 +17,9 @@ wait_for "frontend page loads" "$WEB/" 'id="root"'
 wait_for "frontend points to this backend" "$WEB/config.js" "$API"
 
 curl -sf "$API/products" | jq -e '.count > 0' >/dev/null; echo "OK   products are listed"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE "$API/products/999999")
+[ "$code" = 401 ] || { echo "FAIL product changes without a key returned $code, expected 401"; exit 1; }
+echo "OK   product changes without a key are blocked"
 
 if [ "$MODE" = "--write" ]; then
   json='Content-Type: application/json'

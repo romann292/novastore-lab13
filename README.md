@@ -133,7 +133,7 @@ Pull requests run the tests only. A failed stage stops everything after it, so a
 
 | Service | Variables |
 | --- | --- |
-| Backend | `DATABASE_URL`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `API_WRITE_KEY` |
+| Backend | `DATABASE_URL` (optional: `JWT_SECRET`, `JWT_REFRESH_SECRET`, `API_WRITE_KEY`; if missing they are derived from `DATABASE_URL`, see `src/common/hosted-secrets.ts`) |
 | Frontend | `VITE_API_URL` = `https://<backend>.up.railway.app/api` |
 
 Railway sets `PORT` itself. Never commit `.env` or the real `DATABASE_URL`.

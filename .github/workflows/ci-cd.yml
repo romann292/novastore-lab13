@@ -102,8 +102,8 @@ jobs:
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
         run: |
-          railway redeploy --service backend --yes
-          railway redeploy --service frontend --yes
+          railway redeploy --service novastore-backend --yes
+          railway redeploy --service novastore-frontend --yes
 
       - name: Check the live site runs this version
         run: bash scripts/smoke-test.sh "${{ vars.BACKEND_URL }}/api" "${{ vars.FRONTEND_URL }}" "$GITHUB_SHA"

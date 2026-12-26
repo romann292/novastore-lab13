@@ -26,6 +26,7 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/nest_ecommerce
       JWT_SECRET: local-only-access-secret
       JWT_REFRESH_SECRET: local-only-refresh-secret
+      API_WRITE_KEY: local-only-write-key
     ports:
       - "3000:3000"
     depends_on:

@@ -1,10 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
+import { applyHostedSecrets } from './common/hosted-secrets';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 
 async function bootstrap() {
+  applyHostedSecrets();
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');
