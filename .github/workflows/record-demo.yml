@@ -1,0 +1,19 @@
+name: Record demo
+on:
+  push:
+    branches: [demo-recording]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: curl -sf --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/api/health
+      - run: mkdir out && python demo/record_store.py http://localhost:8080 out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: out
