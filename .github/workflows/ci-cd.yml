@@ -1,0 +1,108 @@
+name: CI/CD
+
+# Pull request: test only.  Push to main: test, publish images, deploy, check the live site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+
+jobs:
+  # ---------- CI: compile both apps ----------
+  backend:
+    name: Backend build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  # ---------- CI: test the real containers, then publish those same images ----------
+  docker:
+    name: Docker test and publish
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME || 'local' }}
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images and start the full stack
+        run: docker compose up --build -d
+
+      - name: Test the running stack
+        run: bash scripts/smoke-test.sh http://localhost:3000/api http://localhost:8080 "$IMAGE_TAG" --write
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Log in to Docker Hub
+        if: github.ref == 'refs/heads/main' && vars.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push images to Docker Hub
+        if: github.ref == 'refs/heads/main' && vars.DOCKERHUB_USERNAME != ''
+        run: |
+          for app in backend frontend; do
+            image="$DOCKERHUB_USERNAME/novastore-$app"
+            docker tag "$image:$IMAGE_TAG" "$image:latest"
+            docker push "$image:$IMAGE_TAG"
+            docker push "$image:latest"
+          done
+
+  # ---------- CD: tell Render to run the new images, then check the live site ----------
+  deploy:
+    name: Deploy to Render
+    needs: docker
+    if: github.ref == 'refs/heads/main' && vars.BACKEND_URL != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.FRONTEND_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Trigger both deploys
+        env:
+          BACKEND_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+          FRONTEND_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+          IMAGE_PREFIX: docker.io%2F${{ vars.DOCKERHUB_USERNAME }}%2Fnovastore
+        run: |
+          curl -fsS -o /dev/null -X POST "$BACKEND_HOOK&imgURL=$IMAGE_PREFIX-backend%3A$GITHUB_SHA"
+          curl -fsS -o /dev/null -X POST "$FRONTEND_HOOK&imgURL=$IMAGE_PREFIX-frontend%3A$GITHUB_SHA"
+
+      - name: Check the live site runs this version
+        run: bash scripts/smoke-test.sh "${{ vars.BACKEND_URL }}/api" "${{ vars.FRONTEND_URL }}" "$GITHUB_SHA"

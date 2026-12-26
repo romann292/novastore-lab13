@@ -16,8 +16,11 @@ services:
       retries: 20
 
   backend:
-    build: .
-    image: ${DOCKERHUB_USERNAME:-local}/novastore-backend:latest
+    build:
+      context: .
+      args:
+        APP_VERSION: ${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USERNAME:-local}/novastore-backend:${IMAGE_TAG:-latest}
     environment:
       PORT: 3000
       DATABASE_URL: postgresql://postgres:postgres@db:5432/nest_ecommerce
@@ -30,8 +33,11 @@ services:
         condition: service_healthy
 
   frontend:
-    build: ./client
-    image: ${DOCKERHUB_USERNAME:-local}/novastore-frontend:latest
+    build:
+      context: ./client
+      args:
+        APP_VERSION: ${IMAGE_TAG:-latest}
+    image: ${DOCKERHUB_USERNAME:-local}/novastore-frontend:${IMAGE_TAG:-latest}
     environment:
       VITE_API_URL: http://localhost:3000/api
     ports:

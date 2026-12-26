@@ -175,6 +175,7 @@ export class StoreService implements OnModuleInit {
 
   async getHealth(): Promise<{
     status: string;
+    version: string;
     database: string;
     counts: {
       users: number;
@@ -195,6 +196,7 @@ export class StoreService implements OnModuleInit {
 
     return {
       status: 'ok',
+      version: process.env.APP_VERSION ?? 'dev',
       database: 'postgresql',
       counts: { users, products, cartItems, orders, reviews },
     };

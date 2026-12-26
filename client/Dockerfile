@@ -15,4 +15,7 @@ ENV VITE_API_URL=/api
 ENV NGINX_ENVSUBST_FILTER="^(PORT|VITE_API_URL)$"
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
+# Version file, so the pipeline can confirm what is live
+ARG APP_VERSION=dev
+RUN echo "$APP_VERSION" > /usr/share/nginx/html/version.txt
 EXPOSE 80

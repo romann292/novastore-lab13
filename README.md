@@ -106,6 +106,29 @@ to see the order saved in PostgreSQL.
 
 Run locally: `docker compose up --build`, then open `http://localhost:8080` (API: `http://localhost:3000/api/health`).
 
+### CI/CD pipeline (`.github/workflows/ci-cd.yml`)
+
+```
+push to main
+   |
+   +--> Backend build  --+
+   |                     +--> Docker test and publish --> Deploy to Render --> live check
+   +--> Frontend build --+
+```
+
+| Stage | What it does |
+| --- | --- |
+| Backend / Frontend build | Installs, type-checks and compiles each app |
+| Docker test and publish | Starts PostgreSQL, backend and frontend with Docker Compose, tests login, cart and order, then pushes the same images to Docker Hub (`latest` and the commit ID) |
+| Deploy to Render | Calls Render's deploy hooks with the new image tag, then waits until both live URLs report that version |
+
+Pull requests run the tests only. A failed stage stops everything after it, so a broken build is never deployed.
+
+| GitHub setting | Name |
+| --- | --- |
+| Variables | `DOCKERHUB_USERNAME`, `BACKEND_URL`, `FRONTEND_URL` |
+| Secrets | `DOCKERHUB_TOKEN`, `RENDER_BACKEND_DEPLOY_HOOK`, `RENDER_FRONTEND_DEPLOY_HOOK` |
+
 ### Render environment variables
 
 | Service | Variables |
