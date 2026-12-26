@@ -34,8 +34,8 @@ function computeTotals(items: CartItem[], promoCode: string): CartTotals {
   const promo = promoCode ? PROMO_CODES[promoCode] || null : null;
   const discount = promo ? Number(((subtotal * promo.percent) / 100).toFixed(2)) : 0;
   const discountedSubtotal = Math.max(0, subtotal - discount);
-  const tax = Number((discountedSubtotal * 0.08).toFixed(2));
-  const shipping = subtotal === 0 || subtotal >= 500 ? 0 : 15;
+  const tax = Number((subtotal * 0.05).toFixed(2)); // same rules as StoreService.calculateTotals
+  const shipping = subtotal === 0 || subtotal > 99 ? 0 : 15;
   const grandTotal = Number((discountedSubtotal + tax + shipping).toFixed(2));
 
   return {
