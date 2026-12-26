@@ -1,0 +1,16 @@
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Tells the React app where the backend is (read from the VITE_API_URL env var)
+    location = /config.js {
+        default_type application/javascript;
+        add_header Cache-Control "no-store";
+        return 200 'window.__API_URL__ = "${VITE_API_URL}";';
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

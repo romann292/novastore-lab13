@@ -1,0 +1,46 @@
+name: Docker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME || 'local' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start all containers
+        run: docker compose up --build -d
+
+      - name: Test the running app
+        run: |
+          curl -sf --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/api/health
+          echo
+          curl -sf --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/ | grep 'id="root"'
+          curl -sf http://localhost:8080/config.js | grep 'http://localhost:3000/api'
+          curl -sf http://localhost:3000/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"roman.fatima@students.au.edu.pk","password":"student2026"}' | grep -q accessToken
+          echo "Login works"
+
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      # Needs repo variable DOCKERHUB_USERNAME and secret DOCKERHUB_TOKEN
+      - name: Log in to Docker Hub
+        if: vars.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push images to Docker Hub
+        if: vars.DOCKERHUB_USERNAME != ''
+        run: docker compose push backend frontend
